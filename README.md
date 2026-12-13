@@ -53,4 +53,5 @@ The full documentation lives at [dev.adshift.com](https://dev.adshift.com/docs/a
 
 Copyright © 2026 AdShift sp. z o.o. All rights reserved.
 
-This SDK is proprietary software. See [LICENSE](LICENSE) for details.
+This SDK is proprietary software. See [LICENSE](LICENSE) for details. It includes open-source code under its own licences, listed in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
