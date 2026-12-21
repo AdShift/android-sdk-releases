@@ -2,6 +2,62 @@
 
 All notable changes to the AdShift Android SDK will be documented in this file.
 
+## [5.0.0] - Unreleased
+
+The SDK now sends an app open only when the app is on screen, and does nothing of its own in a process that shows no screen. A typical app needs no code change. Read the upgrade notes if your app often starts in the background, has no Activity, tracks `app_open` or `app_install` itself, or is opened by links that are not RightLink links.
+
+### Changed
+- **The app open is sent when the app is on screen** — a process the system starts in the background (a push receiver, a job, a widget update) sends no app open and makes no request of its own. Events your app tracks there are sent as before. Sessions and active users go down for an app that often starts that way, gradually, as your users update.
+- **On a first launch the install is recorded at `start()`, as before, and its app open waits for the screen.**
+- **The developer key is checked when the app is on screen or there is something to send, and an accepted key is remembered for 24 hours** — no longer at every `start()`, and again once a day in an app that stays alive longer. `start(listener)` and `isStarted()` keep their meaning: using one makes the SDK ask at once.
+- **Only the app's main process records the install, app opens and time on screen** — `start()` in another process only lets the events tracked there go out, and logs that.
+- **`app_install` and `app_open` are the SDK's own event names**, whatever their case and the spaces around them — `trackEvent("app_install")` is refused with error code 52. `trackEvent("app_open")` is a session your app reports itself, as `logSession()` does: sent with the app on screen and outside the app open interval, refused with code 52 otherwise.
+- **A link that is not a RightLink link is sent to AdShift with the app open** — a web link of another host, or one in your app's own scheme, that opens the app goes out with that app open: whole, without the values of password and token parameters (`token`, `password`, `access_token` and the like) and without a user name and password written into the address. While the app is already on screen only a link that carries an ad network's click id (`gclid`, `gbraid`, `fbclid` and others) is sent, with an app open of its own. A link longer than 2048 bytes is not sent, and neither is an address of a person, a file or a document (`mailto:`, `tel:`, `content:`, `file:` and the like). Such a link never counts as a click, and your listener still gets `NOT_FOUND` with `uri`. In 4.x it never left the device.
+- **Events tracked before `start()` are kept for up to 7 days** — they are sent after `start()`, with the consent set by then; an older one is dropped.
+- **Ad revenue is not capped on the device** — every valid amount is sent. 4.x dropped an impression above 10 in any currency.
+- **A repeated link is recognised by its address alone** — the same link handed over again within 10 seconds counts once, also in another spelling of the same address, and also when it comes once as a link and once from a tapped notification.
+- **`ASInAppEventParameterName.CHANNEL` and `ASInAppEventType.SPENT_CREDITS`** are the new names of `AF_CHANNEL` and `SPENT_CREDIT` — the old names still compile, marked deprecated, and send the same values.
+
+### Added
+- **`AdShiftLib.logSession()`** — reports a session yourself: one app open, with or without a screen. For an app whose user interface is not an Activity (a keyboard, a widget, a wallpaper, Android Auto) or runs outside the main process. It needs `start()`, and a call inside the app open interval (10 seconds by default) sends nothing.
+- **`AdShiftLib.start(callback)`** (`AdShiftLib.startWithCallback(callback)` from Java) — answers once, at once, whether the SDK started and what is known about the developer key: `PENDING`, `VALID` or `INVALID`. It does not wait for the network.
+- **`AdShiftLib.setApiKeyVerdictListener(listener)`** — told `VALID` or `INVALID` once the verdict on the key is known, once for each verdict.
+- **`AdShiftLib.attachActivity(activity)`** — tells the SDK the app is on screen, for an app that removed the `androidx.startup` provider and calls `initSdk` after its first Activity started.
+- **`open_trigger` on every app open** — what caused it: `start`, `foreground`, `link`, `push` or `manual`.
+
+### Fixed
+- **Time on screen of a short visit is no longer lost** — it is saved when the app leaves the screen, and first a few seconds after it comes on.
+- **A link saved by SDK 3.x is no longer attached to an app open after the update** — a saved link without a time is dropped.
+
+### Upgrading
+
+Update the dependency:
+
+```kotlin
+implementation("com.adshift:android-sdk:5.0.0")
+```
+
+A typical app has nothing else to change. Check these:
+
+- **Your app has no Activity, or its Activities run outside the main process** — the SDK sends it no app open. Report the session yourself, once per real session of the user:
+
+```kotlin
+AdShiftLib.logSession()
+```
+
+- **Your app tracks `app_open` or `app_install` itself** — remove `trackEvent("app_install")`, and replace `trackEvent("app_open")` with `logSession()`.
+- **Your app is opened by links that are not RightLink links** — they are now sent to AdShift with the app open. If your store listing or privacy notice says such links never leave the device, update it.
+- **Your app waits for the listener of `start(listener)`** — it is still answered when the key's verdict is known. To be answered at once, use the callback, and take the verdict from its own listener:
+
+```kotlin
+AdShiftLib.setApiKeyVerdictListener { status ->
+    if (status == ApiKeyStatus.INVALID) Log.e("MyApp", "AdShift rejected the developer key")
+}
+AdShiftLib.start(AdShiftStartCallback { result ->
+    // result.started, result.apiKeyStatus
+})
+```
+
 ## [4.2.0] - 2026-11-22
 
 ### Changed
