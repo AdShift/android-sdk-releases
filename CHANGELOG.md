@@ -19,7 +19,7 @@ The SDK now sends an app open only when the app is on screen, and does nothing o
 - **`ASInAppEventParameterName.CHANNEL` and `ASInAppEventType.SPENT_CREDITS`** are the new names of `AF_CHANNEL` and `SPENT_CREDIT` — the old names still compile, marked deprecated, and send the same values.
 
 ### Added
-- **`AdShiftLib.logSession()`** — reports a session yourself: one app open, with or without a screen. For an app whose user interface is not an Activity (a keyboard, a widget, a wallpaper, Android Auto) or runs outside the main process. It needs `start()`, and a call inside the app open interval (10 seconds by default) sends nothing.
+- **`AdShiftLib.logSession()`** — reports a session yourself: one app open, with or without a screen. For an app whose user interface is not an Activity (a keyboard, a widget, a wallpaper, Android Auto) or runs outside the main process. It needs `start()`. A call inside the app open interval (10 seconds by default) sends nothing, and neither does one made right after `start()` with the app on screen: the SDK's own app open is that session.
 - **`AdShiftLib.start(callback)`** (`AdShiftLib.startWithCallback(callback)` from Java) — answers once, at once, whether the SDK started and what is known about the developer key: `PENDING`, `VALID` or `INVALID`. It does not wait for the network.
 - **`AdShiftLib.setApiKeyVerdictListener(listener)`** — told `VALID` or `INVALID` once the verdict on the key is known, once for each verdict.
 - **`AdShiftLib.attachActivity(activity)`** — tells the SDK the app is on screen, for an app that removed the `androidx.startup` provider and calls `initSdk` after its first Activity started.
