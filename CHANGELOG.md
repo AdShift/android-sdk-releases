@@ -24,6 +24,7 @@ The SDK now sends an app open only when the app is on screen, and does nothing o
 - **`AdShiftLib.setApiKeyVerdictListener(listener)`** — told `VALID` or `INVALID` once the verdict on the key is known, once for each verdict.
 - **`AdShiftLib.attachActivity(activity)`** — tells the SDK the app is on screen, for an app that removed the `androidx.startup` provider and calls `initSdk` after its first Activity started.
 - **`open_trigger` on every app open** — what caused it: `start`, `foreground`, `link`, `push` or `manual`.
+- **`AdShiftLib.setPartnerUserId(partner, userId)`** — passes the ID a partner's SDK gives the user, for integrations that ask for it. The SDK keeps it between launches and sends it with every event; `null` removes it.
 
 ### Fixed
 - **Time on screen of a short visit is no longer lost** — it is saved when the app leaves the screen, and first a few seconds after it comes on.
